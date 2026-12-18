@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why does toast land butter-side down? A drop rig for falling toast</title>
+  <meta name="description" content="A slice nudged off a table tips over the edge, slides, and has time for about half a turn before it hits the floor. Drop toast from any table, with any nudge, and watch every frame of the fall.">
+  <meta property="og:title" content="Why does toast land butter-side down?">
+  <meta property="og:description" content="Drop a slice off a table edge, frame by frame. Change the table height, the nudge, the push and the friction, and map where the butter lands.">
+  <meta property="og:type" content="article">
+  <meta name="theme-color" content="#0000FF">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Martian+Mono:wdth,wght@75..112.5,400..700&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the article</a>
+
+  <header class="mast">
+    <p class="strip">Fifty explainers Nº&nbsp;06 <span aria-hidden="true">/</span> Mechanics <span aria-hidden="true">/</span> About 15&nbsp;minutes</p>
+    <h1 class="title">
+      <span class="t1">Why does toast</span>
+      <span class="t2">land butter-side</span>
+      <span class="t3"><span class="flip">down?</span></span>
+    </h1>
+    <svg class="film" id="film" aria-hidden="true" focusable="false"></svg>
+    <div class="deck-row">
+      <p class="deck">A slice nudged off a table starts butter-side up, tips over the edge, and has time for about half a turn before it meets the floor. Below is a physics model of that fall, checked against a lab study. Change the table, the nudge and the slice, and every frame is recomputed as you go.</p>
+      <p class="legend-note"><span class="key-blue" aria-hidden="true"></span>Blue marks the controls and your current pick. <span class="key-butter" aria-hidden="true"></span>The thick black face of each slice is the butter.</p>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============================================== THE RIG -->
+    <section class="rig" id="rig" aria-labelledby="rig-h">
+      <div class="tab"><span class="tab-no">Rig 01</span><h2 id="rig-h" class="tab-h">The drop rig</h2></div>
+
+      <div class="rig-grid">
+        <div class="view">
+          <p class="lbl" id="view-lbl">Side view · true scale · one outline every 1/30 s · plays at ¼ speed</p>
+          <canvas id="side" width="640" height="800" aria-label="Side view of the table edge and the floor, drawn to true scale. Outlines show the slice every thirtieth of a second as it tips off the edge and falls."></canvas>
+          <p class="view-read" id="view-read">Leaves the edge 0.37 s · lands turned 178°</p>
+        </div>
+
+        <div class="controls" role="group" aria-label="Drop settings">
+          <div class="ctl">
+            <label for="s-h"><span>Table height</span><output id="o-h" for="s-h">76 cm</output></label>
+            <input type="range" id="s-h" min="0.3" max="3.5" step="0.01" value="0.76" aria-valuetext="76 centimetres, a standard table">
+          </div>
+          <div class="ctl">
+            <label for="s-d"><span>Overhang</span><output id="o-d" for="s-d">1.0 mm</output></label>
+            <input type="range" id="s-d" min="0.5" max="50" step="0.5" value="1" aria-valuetext="1.0 millimetre past the edge, a slow nudge">
+          </div>
+          <div class="ctl">
+            <label for="s-v"><span>Push speed</span><output id="o-v" for="s-v">0.00 m/s</output></label>
+            <input type="range" id="s-v" min="0" max="2.5" step="0.05" value="0" aria-valuetext="no push">
+          </div>
+          <div class="ctl">
+            <label for="s-mu"><span>Edge friction</span><output id="o-mu" for="s-mu">0.32</output></label>
+            <input type="range" id="s-mu" min="0.1" max="0.8" step="0.01" value="0.32" aria-valuetext="0.32, like the plywood board on a table edge">
+          </div>
+          <div class="ctl">
+            <label for="s-L"><span>Slice length</span><output id="o-L" for="s-L">10.2 cm</output></label>
+            <input type="range" id="s-L" min="8" max="15" step="0.2" value="10.2" aria-valuetext="10.2 centimetres">
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-go" id="b-drop">Drop it</button>
+            <button type="button" class="btn btn-plain" id="b-reset">Reset</button>
+          </div>
+          <div class="seg seg-speed" role="group" aria-label="Playback speed">
+            <button type="button" class="seg-b" data-speed="0.25" aria-pressed="true">¼ speed</button>
+            <button type="button" class="seg-b" data-speed="1" aria-pressed="false">Real speed</button>
+          </div>
+          <p class="mini-read" id="mini-read" aria-hidden="true">→ Butter down · 178°</p>
+          <div class="ctl ctl-frame">
+            <label for="s-f"><span>Frame</span><output id="o-f" for="s-f">22 of 22</output></label>
+            <input type="range" id="s-f" min="1" max="22" step="1" value="22" aria-valuetext="frame 22 of 22, landed">
+          </div>
+        </div>
+
+        <div class="verdict" id="verdict">
+          <p class="v-no" id="v-no">Drop Nº 000</p>
+          <p class="v-word" id="v-word">Butter down</p>
+          <dl class="v-nums">
+            <div><dt>Total turn</dt><dd id="v-turn">178°</dd></div>
+            <div><dt>On the edge</dt><dd id="v-edge">0.37 s</dd></div>
+            <div><dt>In the air</dt><dd id="v-air">0.34 s</dd></div>
+            <div><dt>Spin in the air</dt><dd id="v-spin">373°/s</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="sheet">
+        <div class="sub-head">
+          <h3 class="sub-h">Contact sheet</h3>
+          <p class="sub-note">30 frames per second, the rate Bacon and colleagues filmed at · tap a frame to show it</p>
+        </div>
+        <ol class="frames" id="frames" aria-label="Frames of the fall"></ol>
+      </div>
+
+      <div class="lower">
+        <div class="map-wrap">
+          <div class="sub-head">
+            <h3 class="sub-h">Phase map</h3>
+            <p class="sub-note">Every square is one drop with your other settings · click, or focus and use the arrow keys, then Enter</p>
+          </div>
+          <div class="map-box">
+            <p class="ax ax-y" aria-hidden="true">Table height</p>
+            <canvas id="map" width="560" height="460" tabindex="0" aria-label="Phase map. Table height from 0.3 to 3.5 metres runs up the side, overhang from zero to half the slice runs along the bottom. Black squares land butter-side down, white squares butter-side up. Use the arrow keys to move the blue cursor and press Enter to drop that case." aria-describedby="map-read"></canvas>
+            <p class="ax ax-x" aria-hidden="true">Overhang, mm →</p>
+          </div>
+          <p class="map-read" id="map-read">Cursor: 76 cm table, 1 mm overhang: butter down.</p>
+          <ul class="keys">
+            <li><span class="sw sw-down" aria-hidden="true"></span>Butter down</li>
+            <li><span class="sw sw-up" aria-hidden="true"></span>Butter up</li>
+            <li><span class="sw sw-you" aria-hidden="true"></span>Your drop</li>
+            <li><span class="sw sw-std" aria-hidden="true"></span>76 cm table</li>
+          </ul>
+        </div>
+        <div class="phases">
+          <div class="sub-head"><h3 class="sub-h">This drop, phase by phase</h3></div>
+          <table class="raw" id="ph-table">
+            <caption class="visually-hidden">Timing, tilt and spin at the end of each phase of the current drop</caption>
+            <thead><tr><th scope="col">Phase</th><th scope="col">Ends at</th><th scope="col">Tilt</th><th scope="col">Spin</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1 · Pivot<span class="long"> on the edge</span></th><td id="p1t">0.234 s</td><td id="p1a">18°</td><td id="p1w">150°/s</td></tr>
+              <tr><th scope="row">2 · Slide<span class="long"> off the edge</span></th><td id="p2t">0.367 s</td><td id="p2a">50°</td><td id="p2w">373°/s</td></tr>
+              <tr><th scope="row">3 · Fall</th><td id="p3t">0.711 s</td><td id="p3a">178°</td><td id="p3w">373°/s</td></tr>
+            </tbody>
+          </table>
+          <p class="ph-note" id="ph-note">Lands butter-side down when the total turn is between 90° and 270° (or the same plus whole turns).</p>
+          <div class="sub-head log-h"><h3 class="sub-h">Your drop log</h3><p class="sub-note">last 6 drops</p></div>
+          <table class="raw raw-log" id="log">
+            <caption class="visually-hidden">Your last six drops and how each landed</caption>
+            <thead><tr><th scope="col">Nº</th><th scope="col">Table</th><th scope="col">Over&shy;hang</th><th scope="col">Push, m/s</th><th scope="col">Turn</th><th scope="col">Result</th></tr></thead>
+            <tbody><tr><td colspan="6">No drops yet. Press Drop it, or pick a square on the map.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="simplified"><b>Simplified:</b> the slice is a rigid slab with no thickness, drawn 1.3&nbsp;cm thick so you can see the butter. It pivots on the edge until friction gives way, then slides outward with sliding friction set to 0.75 × the edge friction (the ratio measured for Bacon et&nbsp;al.'s board), and leaves when the edge stops pushing on it or when its back end passes the edge. A push starts it already sliding at that speed. There is no air, no bounce, and it never touches the table again.</p>
+      <p class="visually-hidden" id="rig-live" aria-live="polite"></p>
+    </section>
+
+    <!-- ============================================== 1 -->
+    <article class="prose">
+      <section class="sec" aria-labelledby="h1s">
+        <p class="sec-no" aria-hidden="true">01</p>
+        <h2 id="h1s">It turned half over before it hit the floor</h2>
+        <p>The rig opens on the classic accident. A slice 10.2&nbsp;cm long, butter up, is nudged until its middle sits 1.0&nbsp;mm past the edge of a 76&nbsp;cm table. In the model it tips, slides, falls for <b data-calc="fall">0.34</b>&nbsp;s, and lands after turning <b data-calc="turn">178</b>°. That is half a turn, so the butter ends up underneath.</p>
+        <p>That 1&nbsp;mm is the <dfn>overhang</dfn>: how far the middle of the slice sticks out past the edge when it starts to tip. A slow nudge gives a tiny overhang, because the slice starts to tip as soon as its middle passes the edge. For a slow nudge, Matthews' measurements put it at about 2% of half the slice for bread and 1.5% for toast, as Stewart reports them: about 1&nbsp;mm here.</p>
+        <p>The contact sheet shows one frame every 1/30 of a second, the rate of the camera a team at Thiel College in Pennsylvania used to film their toast-sized board. The fall has three parts, and the next three sections take them one at a time.</p>
+      </section>
+
+      <section class="sec" aria-labelledby="h2s">
+        <p class="sec-no" aria-hidden="true">02</p>
+        <h2 id="h2s">The table edge works like a hinge</h2>
+        <p>While the slice rests on the edge, it can't drop straight down. It can only turn about the edge. Gravity pulls on its middle, which sits just past the edge, so the weight works like a hand pressing on a lever only one overhang long.</p>
+        <p>A short lever makes a slow start. In the model the default slice takes <b data-calc="slipT">0.23</b>&nbsp;s to tip its first <b data-calc="slipTh">18</b>°, and by then it turns at only <b data-calc="slipW">150</b>°/s (degrees per second; 360°/s is one full turn each second). A bigger overhang gives gravity a longer lever and a faster spin, up to a point.</p>
+        <p>The science journalist Robert Matthews worked this out in a 1995 paper in the <cite>European Journal of Physics</cite>. In his simple version the slice leaves the table the moment it starts to slip, and keeps that spin all the way down.</p>
+        <div class="formula" role="note" aria-label="The simple theory's two equations">
+          <p class="f-h">The simple version, for the engineer</p>
+          <p class="f-eq"><span>ω² = 6gδ sin θ</span> <span>÷ (a² + 3δ²)</span></p>
+          <p class="f-eq"><span>slips when</span> <span>(1 + 9δ²/a²) tan θ = μ</span></p>
+          <p class="f-k">ω spin rate · g = 9.81 m/s² (metres per second, per second), gravity · δ overhang · θ tilt · a half the slice's length · μ the friction coefficient: the most grip along the surface the edge can give, as a fraction of how hard the slice presses on it. From Bacon et&nbsp;al. (2001), eqs 14–15.</p>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="h3s">
+        <p class="sec-no" aria-hidden="true">03</p>
+        <h2 id="h3s">Then it slides off the edge, and spins faster</h2>
+        <p>Friction can only hold the slice on the edge for so long. As it tips, the slope gets steeper, and soon it starts to slide outward, like a book on a tilting shelf. Matthews' simple version ends the story there.</p>
+        <p>In a 2001 paper, M.&nbsp;E. Bacon, George Heald and Matt James filmed a toast-sized plywood board tumbling off a table, because real toast was too crumbly to give repeatable results. They measured 1.6 to 2.6 times as much spin as the simple version predicts.</p>
+        <p>The missing piece was the slide. While the board slides outward it keeps tipping, and its weight keeps spinning it up, until the edge stops pushing on it at all. With that phase included, their calculations matched what they filmed.</p>
+        <p>The model on this page does the same: pivot, slide with friction, then leave when the edge's push falls to zero. In the default drop the slide more than doubles the spin, from <b data-calc="slipW">150</b>°/s to <b data-calc="spin">373</b>°/s.</p>
+      </section>
+    </article>
+
+    <figure class="panel panel-mid" aria-labelledby="cmp-h">
+      <div class="tab"><span class="tab-no">Table 02</span><p id="cmp-h" class="tab-h">Measured spin vs. two theories</p></div>
+      <div class="scroll-x" tabindex="0" role="region" aria-labelledby="cmp-h">
+        <table class="raw raw-big" id="cmp">
+          <thead><tr><th scope="col">Overhang</th><th scope="col">Measured spin</th><th scope="col">Simple version</th><th scope="col">This page's model</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <figcaption class="cap">Measured: Bacon et&nbsp;al. (2001) Table&nbsp;I, a 10.2&nbsp;cm board filmed after it left the table, converted from radians per second to °/s. Both theories here use a slab with no thickness, edge friction 0.32 and sliding friction 0.24, as measured for that board. From 0.85&nbsp;cm up, the model is within 3.5% of every measurement; at the three smallest overhangs it reads 6–13% low.</figcaption>
+    </figure>
+
+    <article class="prose">
+      <section class="sec sec-cont" aria-label="Why the slide matters">
+        <p>The slide matters for the verdict, not just the numbers. Run in this page's model, the simple version gives so little spin at small overhangs that a nudged slice turns less than 90° and lands butter-up: <b data-calc="simpleTurn">75</b>° for the default drop. Matthews had argued for butter-down in this case. Bacon and colleagues found the same framework gives under 90° for small overhangs, and showed that the slide is what delivers the half turn.</p>
+      </section>
+
+      <section class="sec" aria-labelledby="h4s">
+        <p class="sec-no" aria-hidden="true">04</p>
+        <h2 id="h4s">A table is just tall enough for half a turn</h2>
+        <p>Once the slice leaves the edge, nothing changes its spin: there is no edge to push on it any more, and the model ignores the air. So the landing comes down to two things, how fast it spins and how long it falls.</p>
+        <p>The default slice leaves the edge already tipped <b data-calc="leaveTh">50</b>°, spinning at <b data-calc="spin">373</b>°/s, and falls for <b data-calc="fall">0.34</b>&nbsp;s. That adds <b data-calc="airTurn">128</b>°, for <b data-calc="turn">178</b>° in all.</p>
+        <p>To land butter-up it would have to turn less than 90°, or more than 270°. After a gentle nudge from a 76&nbsp;cm table it gets neither: even the gentlest nudge spins it too fast for the first, and the floor arrives too soon for the second.</p>
+        <p>The phase map in the rig shows every case at once, one drop per square. Bigger overhangs spin faster, so at 76&nbsp;cm a middle band of overhangs passes 270° and lands butter-up, as Bacon's board did between 0.81 and 2.80&nbsp;cm. Past about 2&nbsp;cm the spin stops growing and the slice leaves the edge less tipped, so from about 2.65&nbsp;cm the total falls back under 270° and the butter lands down again, as it did for their board from 3.03&nbsp;cm.</p>
+        <p>The model gets 14 of their 17 test drops right, and all three misses sit within 2&nbsp;mm of a switch between black and white.</p>
+      </section>
+    </article>
+
+    <!-- ============================================== PREDICT -->
+    <figure class="panel panel-mid quiz" id="quiz" aria-labelledby="quiz-h">
+      <div class="tab"><span class="tab-no">Test 03</span><p id="quiz-h" class="tab-h">Now try a much higher shelf</p></div>
+      <div class="quiz-body">
+        <p class="quiz-q">Same 10.2&nbsp;cm slice, same 1&nbsp;mm nudge, no push. This time it slides off a shelf 3.00&nbsp;m above the floor. Which side hits the floor?</p>
+        <div class="quiz-opts" role="group" aria-label="Your prediction">
+          <button type="button" class="btn btn-opt" data-guess="down">The buttered side</button>
+          <button type="button" class="btn btn-opt" data-guess="up">The dry side</button>
+          <button type="button" class="btn btn-opt" data-guess="even">Either, 50:50</button>
+        </div>
+        <div class="quiz-reveal" id="quiz-reveal" hidden>
+          <p class="quiz-verdict" id="quiz-verdict"></p>
+          <ol class="frames frames-mini" id="quiz-frames" aria-label="Frames of the 3 metre fall, one every tenth of a second"></ol>
+          <p class="quiz-text" id="quiz-text"></p>
+          <button type="button" class="btn btn-plain btn-small" id="quiz-again">Ask me again</button>
+        </div>
+      </div>
+      <p class="visually-hidden" id="quiz-live" aria-live="polite"></p>
+    </figure>
+
+    <!-- ============================================== 5 BAT IT -->
+    <article class="prose">
+      <section class="sec" aria-labelledby="h5s">
+        <p class="sec-no" aria-hidden="true">05</p>
+        <h2 id="h5s">Hit it hard and it can't turn over</h2>
+        <p>A slice that leaves the table fast spends less time hinged on the edge, so the edge has less time to spin it up. Matthews' calculation, as described by the mathematician Ian Stewart, said a push of at least 1.6&nbsp;m/s (metres per second) would do it, which Stewart called "a fairly hefty wallop".</p>
+        <p>Try it below, from a 76&nbsp;cm table with the 1&nbsp;mm overhang. Watch what a gentle push does first: it carries the middle further out while the slice is still nearly flat, which works like a bigger overhang and spins it faster.</p>
+      </section>
+    </article>
+
+    <figure class="panel panel-mid bat" id="bat" aria-labelledby="bat-h">
+      <div class="tab"><span class="tab-no">Rig 04</span><p id="bat-h" class="tab-h">Swat it off the table</p></div>
+      <div class="bat-grid">
+        <div class="bat-ctl">
+          <div class="ctl">
+            <label for="s-bat"><span>Push speed</span><output id="o-bat" for="s-bat">0.00 m/s</output></label>
+            <input type="range" id="s-bat" min="0" max="2" step="0.05" value="0" aria-valuetext="no push">
+          </div>
+          <p class="bat-read" id="bat-read"><b>Butter down</b><br>turns 178°</p>
+          <p class="bat-note">76&nbsp;cm table · 1&nbsp;mm overhang · edge friction 0.32</p>
+        </div>
+        <div class="bat-chart">
+          <svg id="bat-svg" role="img" aria-labelledby="bat-desc" viewBox="0 0 600 260"></svg>
+          <p class="visually-hidden" id="bat-desc">Bar chart of the total turn at landing against push speed from 0 to 2 metres per second. Bars between the 90 and 270 degree lines land butter-side down.</p>
+        </div>
+      </div>
+      <ol class="frames frames-mini" id="bat-frames" aria-label="Frames of this drop, one every thirtieth of a second"></ol>
+      <figcaption class="cap"><b>Simplified:</b> same model as Rig 01. The push starts the slice already sliding outward at that speed.</figcaption>
+      <p class="visually-hidden" id="bat-live" aria-live="polite"></p>
+    </figure>
+
+    <article class="prose">
+      <section class="sec sec-cont" aria-label="What the push does">
+        <p>In the model, the butter-up switch comes at a push of about <b data-calc="pushThr">0.9</b>&nbsp;m/s. That is lower than Matthews' 1.6&nbsp;m/s. The models differ: his simple version has no sliding phase, and this page treats a push as the slice starting already sliding, so the two numbers aren't directly comparable. Either way the fix is the same, to swat the slice clear of the table, and Stewart warned it may cause other problems if the cat is sitting where it lands.</p>
+      </section>
+
+      <!-- ============================================== 6 TALLY -->
+      <section class="sec" aria-labelledby="h6s">
+        <p class="sec-no" aria-hidden="true">06</p>
+        <h2 id="h6s">So how often does it land butter-down?</h2>
+        <p>It depends on how the toast leaves the table, so no single percentage is the answer. Tossed in the air, it is a coin flip. In 1991 the BBC television series <cite>QED</cite> had people toss buttered bread about 300 times, and the result was indistinguishable from chance.</p>
+        <p>Sliding off a plate is different. In 2001 Matthews helped run a test in British schools, sponsored by the butter brand Lurpak. More than 1,000 children let toast slide off plates more than 21,000 times, and in the main test, almost 10,000 trials, 62% landed butter-side down.</p>
+        <p>Those figures come from Matthews' own newspaper report as the project's consultant, not from a peer-reviewed paper, and the plates and pushes weren't controlled like a lab's. Two other results from it point the same way. Toast marked with a letter B instead of butter landed B-side down 58% of the time, and from above 8&nbsp;ft (2.44&nbsp;m) only 47% landed face-down.</p>
+      </section>
+    </article>
+
+    <figure class="panel panel-wide tally" id="tally" aria-labelledby="tally-h">
+      <div class="tab"><span class="tab-no">Rig 05</span><p id="tally-h" class="tab-h">Tally board: run your own drop test</p></div>
+      <div class="tally-grid">
+        <div class="tally-ctl">
+          <p class="lbl" id="how-l">How it leaves the table</p>
+          <div class="seg" role="group" aria-labelledby="how-l">
+            <button type="button" class="seg-b" data-how="nudge" aria-pressed="true">Slow nudge</button>
+            <button type="button" class="seg-b" data-how="knock" aria-pressed="false">Knocked</button>
+            <button type="button" class="seg-b" data-how="any" aria-pressed="false">Placed anywhere</button>
+          </div>
+          <p class="how-note" id="how-note">Overhang 0.5–2 mm, no push.</p>
+          <p class="lbl" id="from-l">From</p>
+          <div class="seg" role="group" aria-labelledby="from-l">
+            <button type="button" class="seg-b" data-from="0.76" aria-pressed="true">76 cm table</button>
+            <button type="button" class="seg-b" data-from="2.5" aria-pressed="false">2.5 m shelf</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-go" id="t-100">Drop 100</button>
+            <button type="button" class="btn btn-go" id="t-1000">Drop 1,000</button>
+            <button type="button" class="btn btn-plain" id="t-clear">Clear</button>
+          </div>
+          <p class="how-note">Changing the setup clears the board.</p>
+        </div>
+        <div class="tally-out">
+          <div class="big-n"><p class="big-k">Butter down</p><p class="big-v" id="t-down">0</p></div>
+          <div class="big-n big-n-up"><p class="big-k">Butter up</p><p class="big-v" id="t-up">0</p></div>
+          <div class="big-n big-n-pct"><p class="big-k">Share down</p><p class="big-v" id="t-pct">–</p></div>
+          <canvas id="t-marks" width="600" height="200" aria-label="Tally marks for the last 300 simulated drops: a filled square for each butter-down landing, an empty square for each butter-up landing."></canvas>
+        </div>
+      </div>
+      <div class="scroll-x" tabindex="0" role="region" aria-label="Real drop tests for comparison">
+        <table class="raw real">
+          <caption>Real tests, for comparison</caption>
+          <thead><tr><th scope="col">Test</th><th scope="col">How</th><th scope="col">Drops</th><th scope="col">Butter (or mark) down</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">BBC <cite>QED</cite>, 1991</th><td>tossed in the air</td><td>about 300</td><td>no different from chance</td></tr>
+            <tr><th scope="row">Schools test, 2001</th><td>slid off plates</td><td>almost 10,000</td><td>62%</td></tr>
+            <tr><th scope="row">Schools test, 2001</th><td>marked “B”, no butter</td><td>not stated</td><td>58%</td></tr>
+            <tr><th scope="row">Schools test, 2001</th><td>from above 8&nbsp;ft (2.44&nbsp;m)</td><td>more than 2,000</td><td>47%</td></tr>
+            <tr><th scope="row">Bacon et&nbsp;al., 2001</th><td>board, 76&nbsp;cm, overhang varied</td><td>17</td><td>8 of 17 (theory: about 63% of overhangs)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figcaption class="cap"><p><b>Simplified:</b> each drop picks its overhang and push at random from the ranges shown, which are made up for this page, not measured. Slice 10.2&nbsp;cm, edge friction 0.32.</p><p>Slow nudge: overhang 0.5–2&nbsp;mm, no push. Knocked: the same, plus a push of 0–1.5&nbsp;m/s. Placed anywhere: overhang anywhere from 0 to half the slice, no push.</p><p>If a setting happens to land near a real percentage, that is luck, not confirmation.</p></figcaption>
+      <p class="visually-hidden" id="tally-live" aria-live="polite"></p>
+    </figure>
+
+    <article class="prose">
+      <section class="sec sec-cont" aria-label="What the tally shows">
+        <p>In the model, a slow nudge from a 76&nbsp;cm table lands butter-down on every drop, and the same nudge from 2.5&nbsp;m lands butter-up on every drop. A slice placed with its middle anywhere past the edge lands butter-down 68% of the time, close to the 63% that Bacon and colleagues estimated for their board.</p>
+      </section>
+
+      <!-- ============================================== 7 FAQ -->
+      <section class="sec" aria-labelledby="h7s">
+        <p class="sec-no" aria-hidden="true">07</p>
+        <h2 id="h7s">Questions people ask about falling toast</h2>
+
+        <h3>Isn't it the weight of the butter?</h3>
+        <p>No. Stewart put a typical slice at about 40 grams, with butter at most a tenth of that, and most of it soaks into the middle. Its effect on the fall is negligible. The model on this page has no butter at all, and the schools' B-marked toast still landed mark-down 58% of the time.</p>
+
+        <h3>Does the kind of bread matter?</h3>
+        <p>A little. Bacon's toast gripped an edge about twice as hard as their board (friction 0.62 against 0.32), and Matthews measured 0.25 for his. In the model, after a 1&nbsp;mm nudge from 76&nbsp;cm, friction from 0.25 to 0.62 changes the landing by only <b data-calc="muSpread">12</b>°.</p>
+        <p>Size matters more. A bigger slice turns more slowly: an 8&nbsp;cm slice lands after <b data-calc="turn8">199</b>°, a 15&nbsp;cm slice after <b data-calc="turn15">147</b>°. Both still land butter-down.</p>
+
+        <h3>Was the lab toast even toast?</h3>
+        <p>Not quite. Bacon's team switched to a plywood board of about the same size because real toast was uneven, crumbly and went hard over time, which made drops hard to repeat. Their friction values differ from toast's, but their theory indicates the general behaviour is much the same.</p>
+
+        <h3>Doesn't it bounce?</h3>
+        <p>The analyses assume it doesn't. Stewart argued that butter is so thick and gooey (highly viscous) that the usual result is "a splat, not a boing", and Bacon's team dropped their board into a sandbox so it couldn't bounce.</p>
+
+        <h3>What if you butter the other side?</h3>
+        <p>A seven-year-old in the schools test suggested just that. It's a joke, but the physics agrees: the slice doesn't know which face is buttered, so whichever face starts on top tends to end up underneath.</p>
+
+        <h3>Where did Matthews get the idea?</h3>
+        <p>Matthews traced his interest to a June 1994 letter in <cite>New Scientist</cite> from Colin Morgan, who said toast sliding off a plate doesn't have time for a full spin. Matthews repeated the test with a paperback book, and it tended to land face-down.</p>
+      </section>
+
+      <!-- ============================================== 8 MATTHEWS -->
+      <section class="sec" aria-labelledby="h8s">
+        <p class="sec-no" aria-hidden="true">08</p>
+        <h2 id="h8s">Is the universe to blame?</h2>
+        <p>Matthews went further, and won the 1996 Ig Nobel Prize for physics for the paper, a spoof of the Nobels for "achievements that cannot or should not be reproduced". His argument is that tables are sized for people, and physics limits how tall people can be.</p>
+        <p>As Stewart summarised it: a creature on two legs is too tall if falling over would break its head, and a table is about half its user's height. Modelling a creature as a cylinder of polymer with its head on top, Matthews found a safe height of about 3&nbsp;m, set by fundamental constants such as the strengths of the electric and gravitational forces. By his estimate a butter-up table would be about 3&nbsp;m high, needing people about 6&nbsp;m tall.</p>
+        <p>It is a playful chain of rough assumptions, and Stewart invited readers to "deny those assumptions and see where that leads". Treat it as Matthews' argument, not settled physics.</p>
+      </section>
+    </article>
+
+    <figure class="panel panel-mid tall" id="tall" aria-labelledby="tall-h">
+      <div class="tab"><span class="tab-no">Rig 06</span><p id="tall-h" class="tab-h">How tall would you need to be?</p></div>
+      <div class="tall-grid">
+        <div class="tall-ctl">
+          <div class="ctl">
+            <label for="s-me"><span>Your height</span><output id="o-me" for="s-me">1.70 m</output></label>
+            <input type="range" id="s-me" min="1" max="7" step="0.05" value="1.7" aria-valuetext="1.70 metres, table 85 centimetres">
+          </div>
+          <p class="tall-read" id="tall-read"><b>Butter down</b><br>Table 0.85 m · turns 186°</p>
+          <p class="bat-note">Table = half your height (Matthews' assumption) · 1&nbsp;mm nudge · 10.2&nbsp;cm slice</p>
+          <p class="tall-cap">The verdict is this page's model. The 3&nbsp;m limit and the table-height rule are Matthews' argument as summarised by Stewart (1995); 2.72&nbsp;m is Robert Wadlow, the tallest person on record as of 1995. In the model, the first butter-up table is <span data-calc="firstUp">2.06</span>&nbsp;m, for a person about <span data-calc="firstUpPerson">4.1</span>&nbsp;m tall.</p>
+        </div>
+        <svg id="tall-svg" class="tall-svg" role="img" aria-labelledby="tall-desc" viewBox="0 0 420 360"></svg>
+        <p class="visually-hidden" id="tall-desc">A person drawn to scale next to a table half their height, with reference lines at 2.72 metres, the tallest person on record, and 3 metres, Matthews' estimated safe height.</p>
+      </div>
+      <p class="visually-hidden" id="tall-live" aria-live="polite"></p>
+    </figure>
+
+    <article class="prose">
+      <section class="sec sec-last" aria-labelledby="h9s">
+        <p class="sec-no" aria-hidden="true">09</p>
+        <h2 id="h9s">Half a turn, every breakfast</h2>
+        <p>Put the pieces together. A slice nudged off a table starts butter up, then pivots and slides off the edge, already tipped about <span data-calc="leaveTh">50</span>°, spinning a little over a turn per second. In its third of a second in the air it turns about another third of a turn: roughly half a turn in all, so the butter faces the floor.</p>
+        <p>Raise the table to well over 2&nbsp;m, or swat the slice hard enough that it leaves before the edge can spin it, and the luck changes. At an ordinary breakfast table, the physics is on Murphy's side.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="foot" id="sources">
+    <h2 class="foot-h">Sources</h2>
+    <ol class="src">
+      <li>R.&nbsp;A.&nbsp;J. Matthews (1995). Tumbling toast, Murphy's Law and the fundamental constants. <cite>European Journal of Physics</cite> 16(4), 172–176. <a href="https://doi.org/10.1088/0143-0807/16/4/005">doi:10.1088/0143-0807/16/4/005</a>. (Abstract read; details cited through sources 2–4.)</li>
+      <li>M.&nbsp;E. Bacon, G. Heald &amp; M. James (2001). A closer look at tumbling toast. <cite>American Journal of Physics</cite> 69(1), 38–43. <a href="https://doi.org/10.1119/1.1289213">doi:10.1119/1.1289213</a>.</li>
+      <li>I. Stewart (1995). The Anthropomurphic Principle (Mathematical Recreations). <cite>Scientific American</cite> 273(6), 104–106. <a href="https://doi.org/10.1038/scientificamerican1295-104">doi:10.1038/scientificamerican1295-104</a>. <a href="https://web.archive.org/web/20230702212023/http://www.whydomath.org/Reading_Room_Material/ian_stewart/anthro/anthro.html">Text archived by SIAM's Why Do Math?</a></li>
+      <li>R. Matthews (27 May 2001). Breakfast at Murphy's (or why the toast lands butter-side down). <cite>The Daily Telegraph</cite>. <a href="https://www.telegraph.co.uk/news/uknews/1331810/Breakfast-at-Murphys-or-why-the-toast-lands-butter-side-down.html">telegraph.co.uk</a> (<a href="http://web.archive.org/web/20250815104737/https://www.telegraph.co.uk/news/uknews/1331810/Breakfast-at-Murphys-or-why-the-toast-lands-butter-side-down.html">archived copy</a>).</li>
+      <li>Associated Press (5 October 1996). Ig Nobel falls for 'tumbling toast'. <cite>Deseret News</cite>. <a href="https://www.deseret.com/1996/10/5/19269746/ig-nobel-falls-for-tumbling-toast/">deseret.com</a>.</li>
+    </ol>
+    <p class="colophon">The drops, phase map, tally and verdicts are computed in your browser by <code>model.js</code>. Measured values, the schools test and Matthews' argument come from the sources listed. Set in Anton, Tinos and Martian Mono. Fifty explainers, Nº&nbsp;06.</p>
+  </footer>
+
+  <script src="model.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
